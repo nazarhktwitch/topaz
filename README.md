@@ -1,5 +1,5 @@
-# topaz
-Topaz Bot website
+# Topaz
+[Topaz Bot](https://github.com/nazarhktwitch/Topaz-Bot) website.
+[Discord](https://discord.gg/gKzWTXSxNy)
 
-yo do I make the .html now? or you will make it. either way is okay
-or can be .css
+Unreleased (Alpha)
