@@ -374,11 +374,7 @@ html[data-release-state="ci"] .chip-status {
 }
 
 .discord-link:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-  box-shadow:
-    0 14px 26px -10px rgba(246, 177, 67, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  filter: brightness(1.1);
 }
 
 .discord-link:active {
@@ -457,9 +453,6 @@ html[data-release-state="ci"] .chip-status {
   background: linear-gradient(135deg, #ffe08a, var(--gold-deep));
   color: var(--gold-ink);
   font-weight: 650;
-  box-shadow:
-    0 10px 24px -12px rgba(246, 177, 67, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .tab[aria-selected="true"] svg {
@@ -515,12 +508,17 @@ html[data-release-state="ci"] .chip-status {
 .drop-icon {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 54px;
   height: 54px;
   margin-bottom: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.04)
+  );
   color: var(--gold-soft);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
@@ -733,11 +731,7 @@ html[data-release-state="ci"] .chip-status {
 }
 
 .btn-primary:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow:
-    0 16px 30px -12px rgba(246, 177, 67, 0.92),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  filter: brightness(1.1);
 }
 
 .btn-primary:active {
