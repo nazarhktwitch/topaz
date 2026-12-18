@@ -81,6 +81,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
           <span>Changelog</span>
         </button>
+        <button class="tab" type="button" role="tab" id="tab-lua" aria-controls="pan-lua" aria-selected="false" tabindex="-1" data-tab="lua">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-1.1-.9-2-2-2h-2a3 3 0 0 1-3-3V5c0-1.1-.9-2-2-2Z"/><circle cx="8" cy="9" r="1"/><circle cx="10" cy="14" r="1"/></svg>
+          <span>Lua Scripting</span>
+        </button>
       </div>
 
       <div class="tabpanel" role="tabpanel" id="pan-converter" aria-labelledby="tab-converter" tabindex="0" data-panel="converter">
@@ -179,6 +183,226 @@
           </div>
           <ol class="changelog-list" data-changelog-list hidden></ol>
         </div>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="pan-lua" aria-labelledby="tab-lua" tabindex="0" data-panel="lua" hidden>
+        <article class="lua-guide">
+          <header class="lua-guide-head">
+            <div>
+              <p class="lua-kicker">Topaz Bot</p>
+              <h2>Lua Scripting Guide</h2>
+            </div>
+            <span class="lua-version">Lua 5.5.1</span>
+          </header>
+
+          <nav class="lua-jump" aria-label="Guide sections">
+            <a href="#lua-running">Running scripts</a>
+            <a href="#lua-api">API reference</a>
+            <a href="#lua-examples">Examples</a>
+            <a href="#lua-toggles">Toggle keys</a>
+            <a href="#lua-numbers">Number keys</a>
+          </nav>
+
+          <section class="lua-section" id="lua-running">
+            <h3>Running scripts</h3>
+            <div class="lua-grid">
+              <div class="lua-card">
+                <h4>Editor actions</h4>
+                <ul>
+                  <li><strong>Run</strong> executes the editor source.</li>
+                  <li><strong>Run line</strong> executes a single Lua expression.</li>
+                  <li><strong>Load file</strong> imports a <code>.lua</code> file.</li>
+                  <li><strong>Save file</strong> writes the source to the scripts folder.</li>
+                  <li><strong>Save source</strong> stores the editor text in mod settings.</li>
+                </ul>
+              </div>
+              <div class="lua-card">
+                <h4>Runtime limits</h4>
+                <dl class="lua-limits">
+                  <div><dt>Source</dt><dd>64 KiB</dd></div>
+                  <div><dt>Saved file</dt><dd>16,383 bytes</dd></div>
+                  <div><dt>Lua memory</dt><dd>~8 MiB</dd></div>
+                  <div><dt>Instructions</dt><dd>~200,000</dd></div>
+                  <div><dt>Print output</dt><dd>16,384 bytes</dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="lua-callout">
+              <strong>Sandbox:</strong> Lua runs synchronously. It has no file, network, OS, package, debug, coroutine, or callback API. Only <code>base</code>, <code>math</code>, <code>string</code>, <code>table</code>, and <code>utf8</code> libraries are available. Text chunks are supported; binary chunks are not.
+            </div>
+          </section>
+
+          <section class="lua-section" id="lua-api">
+            <h3>API reference</h3>
+            <div class="lua-api-list">
+              <div class="lua-api-item">
+                <code>topaz.get_bool(key)</code>
+                <p>Returns <code>true</code>, <code>false</code>, or <code>nil, "unknown toggle"</code>.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.set_bool(key, value)</code>
+                <p>Sets a toggle. <code>value</code> must be a Lua boolean.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.get_number(key)</code>
+                <p>Returns a number or <code>nil, "unknown number"</code>.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.set_number(key, value)</code>
+                <p>Sets a number. Values are clamped to the registered range and must be finite.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.theme_color(name, hex)</code>
+                <p>Sets <code>background</code>, <code>accent</code>, <code>border</code>, <code>text</code>, or <code>frame</code>. Hex format: <code>#RRGGBB</code>.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.set_style(name)</code>
+                <p>Accepts exactly <code>"Glass GUI"</code> or <code>"NXui"</code>.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.find_path()</code>
+                <p>Finds and applies a Survival Path. Returns <code>true</code> or <code>false</code>.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.apply_path()</code>
+                <p>Applies a previously found valid path.</p>
+              </div>
+              <div class="lua-api-item">
+                <code>topaz.save_path()</code>
+                <p>Applies and saves a found path as <code>pathfinder-...</code>.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="lua-section" id="lua-examples">
+            <h3>Examples</h3>
+            <div class="lua-code-grid">
+              <div>
+                <h4>Read and change a toggle</h4>
+                <pre><code>local value, err = topaz.get_bool("show-trajectory")
+if value == nil then
+    print("Error:", err)
+else
+    topaz.set_bool("show-trajectory", not value)
+end</code></pre>
+              </div>
+              <div>
+                <h4>Set values and theme</h4>
+                <pre><code>topaz.set_number("render-fps", 60)
+topaz.set_number("render-scale", 100)
+topaz.theme_color("background", "#10131A")
+topaz.theme_color("accent", "#59A6FF")
+topaz.set_style("Glass GUI")</code></pre>
+              </div>
+              <div>
+                <h4>Find and save a path</h4>
+                <pre><code>if topaz.find_path() then
+    print("Path found")
+    if topaz.save_path() then
+        print("Path saved")
+    end
+else
+    print("Find failed")
+end</code></pre>
+              </div>
+              <div>
+                <h4>Lua basics</h4>
+                <pre><code>local n = 3
+if n &gt; 2 then
+    print("greater than two")
+end
+
+for i = 1, 3 do
+    print("iteration", i)
+end</code></pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="lua-section" id="lua-toggles">
+            <details open>
+              <summary>Boolean setting keys</summary>
+              <div class="lua-key-grid">
+                <code>no-object-glow</code><code>no-shine</code><code>no-gravity-effect</code><code>no-portal-circle</code><code>no-spider-dash-effect</code><code>no-respawn-flash</code>
+                <code>label-trajectory-stats</code><code>label-last-death</code><code>respawn-delay-enabled</code><code>no-overwrite</code><code>auto-saves</code><code>punch-in</code>
+                <code>pathfinder-backtrack</code><code>pathfinder-timing-tolerance</code><code>render-clicks</code><code>hide-pause-button</code><code>render-hide-labels</code><code>render-audio</code>
+                <code>render-from-here</code><code>render-auto-exit</code><code>azurite-velocity</code><code>tps-decoupled</code><code>speedhack-enabled</code><code>pitch-follow</code>
+                <code>smooth-frames</code><code>frame-extrapolation</code><code>block-inputs</code><code>velocity-unrounding</code><code>x-extension</code><code>ssb-fix</code>
+                <code>noclip-p1</code><code>noclip-p2</code><code>autoclick-p1</code><code>autoclick-p2</code><code>gap-spam-p1</code><code>gap-spam-p2</code>
+                <code>mwgs-p1</code><code>mwgs-p2</code><code>mwgs-blueorb-p1</code><code>mwgs-blueorb-p2</code><code>repeat-clicks</code><code>repeat-infinite</code>
+                <code>extra-clicks-p1</code><code>extra-clicks-p2</code><code>swift-jump-pads</code><code>swift-gravity-pads</code><code>swift-green-dash-orbs</code><code>swift-black-orbs</code>
+                <code>auto-swift-jump-pads</code><code>auto-swift-gravity-pads</code><code>auto-swift-green-dash-orbs</code><code>auto-swift-black-orbs</code><code>easy-black-orb-ufo</code><code>maintain-gravity</code>
+                <code>no-death-effect</code><code>straight-fly-p1</code><code>straight-fly-p2</code><code>straight-ufo-p1</code><code>straight-ufo-p2</code><code>legacy-ship</code>
+                <code>trajectory-autoclick</code><code>trajectory-fewer-clicks</code><code>show-labels</code><code>label-mode</code><code>label-recording</code><code>label-frame</code>
+                <code>label-tps</code><code>label-attempts</code><code>label-taps</code><code>label-fps</code><code>show-trail</code><code>wave-drag-fix</code><code>show-trajectory</code>
+                <code>trajectory-gameplay</code><code>trajectory-p1</code><code>trajectory-p2</code><code>no-end-shake</code><code>no-music-fade</code><code>no-platformer-squish</code>
+                <code>no-lightning-flash</code><code>no-effects</code><code>no-mirror</code><code>hide-new-best</code><code>hide-endscreen</code><code>hide-activated-objects</code>
+                <code>hide-player-hitbox</code><code>center-point</code><code>hide-player-1</code><code>hide-player-2</code><code>hitbox-fill</code><code>hitborders</code>
+                <code>hitborder-merge</code><code>hitborder-green-plain</code><code>safe-mode</code><code>prevent-death</code><code>flip-on-death</code><code>exit-lock</code>
+                <code>physics-21</code><code>layout-mode</code><code>frame-stepper</code><code>seed-enabled</code><code>pause-extra-buttons</code>
+              </div>
+            </details>
+          </section>
+
+          <section class="lua-section" id="lua-numbers">
+            <details>
+              <summary>Numeric setting keys</summary>
+              <div class="lua-table-wrap">
+                <table class="lua-table">
+                  <thead><tr><th>Key</th><th>Minimum</th><th>Maximum</th><th>Type</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>respawn-delay</code></td><td>0</td><td>10</td><td>float</td></tr>
+                    <tr><td><code>backup-keep</code></td><td>0</td><td>100</td><td>integer</td></tr>
+                    <tr><td><code>frame-offset</code></td><td>-100000</td><td>100000</td><td>integer</td></tr>
+                    <tr><td><code>pathfinder-horizon</code></td><td>20</td><td>14400</td><td>integer</td></tr>
+                    <tr><td><code>pathfinder-budget</code></td><td>20</td><td>500</td><td>integer</td></tr>
+                    <tr><td><code>pathfinder-width</code></td><td>2</td><td>32</td><td>integer</td></tr>
+                    <tr><td><code>pathfinder-depth</code></td><td>1</td><td>12</td><td>integer</td></tr>
+                    <tr><td><code>render-fps</code></td><td>1</td><td>1000</td><td>integer</td></tr>
+                    <tr><td><code>render-scale</code></td><td>10</td><td>200</td><td>integer</td></tr>
+                    <tr><td><code>render-bitrate</code></td><td>0</td><td>200000</td><td>integer</td></tr>
+                    <tr><td><code>render-width</code></td><td>0</td><td>16384</td><td>integer</td></tr>
+                    <tr><td><code>render-height</code></td><td>0</td><td>16384</td><td>integer</td></tr>
+                    <tr><td><code>render-after-completion</code></td><td>0</td><td>15</td><td>float</td></tr>
+                    <tr><td><code>render-fade-in</code></td><td>0</td><td>30</td><td>float</td></tr>
+                    <tr><td><code>render-fade-out</code></td><td>0</td><td>30</td><td>float</td></tr>
+                    <tr><td><code>azurite-interval</code></td><td>1</td><td>600</td><td>integer</td></tr>
+                    <tr><td><code>azurite-maxsnap</code></td><td>0</td><td>100</td><td>float</td></tr>
+                    <tr><td><code>tps</code></td><td>1</td><td>10000000</td><td>integer</td></tr>
+                    <tr><td><code>speed</code></td><td>0</td><td>1000</td><td>float</td></tr>
+                    <tr><td><code>fps-bypass</code></td><td>0</td><td>1000</td><td>integer</td></tr>
+                    <tr><td><code>autoclick-hold-p1</code></td><td>1</td><td>600</td><td>integer</td></tr>
+                    <tr><td><code>autoclick-release-p1</code></td><td>1</td><td>600</td><td>integer</td></tr>
+                    <tr><td><code>autoclick-hold-p2</code></td><td>1</td><td>600</td><td>integer</td></tr>
+                    <tr><td><code>autoclick-release-p2</code></td><td>1</td><td>600</td><td>integer</td></tr>
+                    <tr><td><code>gap-spam-threshold-p1</code></td><td>0</td><td>100</td><td>float</td></tr>
+                    <tr><td><code>gap-spam-threshold-p2</code></td><td>0</td><td>100</td><td>float</td></tr>
+                    <tr><td><code>mwgs-threshold-p1</code></td><td>0</td><td>100</td><td>float</td></tr>
+                    <tr><td><code>mwgs-threshold-p2</code></td><td>0</td><td>100</td><td>float</td></tr>
+                    <tr><td><code>repeat-loops</code></td><td>1</td><td>100</td><td>integer</td></tr>
+                    <tr><td><code>extra-clicks-amount-p1</code></td><td>2</td><td>50</td><td>integer</td></tr>
+                    <tr><td><code>extra-clicks-amount-p2</code></td><td>2</td><td>50</td><td>integer</td></tr>
+                    <tr><td><code>straight-fly-threshold-p1</code></td><td>0</td><td>20</td><td>float</td></tr>
+                    <tr><td><code>straight-fly-threshold-p2</code></td><td>0</td><td>20</td><td>float</td></tr>
+                    <tr><td><code>straight-ufo-threshold-p1</code></td><td>0</td><td>20</td><td>float</td></tr>
+                    <tr><td><code>straight-ufo-threshold-p2</code></td><td>0</td><td>20</td><td>float</td></tr>
+                    <tr><td><code>delayed-2p-delay</code></td><td>0</td><td>2</td><td>float</td></tr>
+                    <tr><td><code>legacy-ship-pct</code></td><td>0</td><td>100</td><td>integer</td></tr>
+                    <tr><td><code>trajectory-autoclick-look</code></td><td>1</td><td>60</td><td>integer</td></tr>
+                    <tr><td><code>trajectory-autoclick-horizon</code></td><td>20</td><td>480</td><td>integer</td></tr>
+                    <tr><td><code>trajectory-budget</code></td><td>2</td><td>40</td><td>integer</td></tr>
+                    <tr><td><code>trail-opacity</code></td><td>0</td><td>1</td><td>float</td></tr>
+                    <tr><td><code>trajectory-steps</code></td><td>10</td><td>100000</td><td>integer</td></tr>
+                    <tr><td><code>hitbox-width</code></td><td>0.05</td><td>3</td><td>float</td></tr>
+                    <tr><td><code>hitbox-fill-alpha</code></td><td>0</td><td>1</td><td>float</td></tr>
+                    <tr><td><code>ui-scale</code></td><td>0.5</td><td>2</td><td>float</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        </article>
       </div>
     </section>
   </main>
